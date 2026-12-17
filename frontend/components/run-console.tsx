@@ -385,11 +385,18 @@ export function RunConsole({ runId }: { runId: string }) {
         .sort((a, b) => a.created_at.localeCompare(b.created_at))
         .at(-1) ?? null
     : null;
-  const showProposalPanel = shouldRevealProposalPanel(
-    state?.run.scenario_id,
-    latestProposal?.proposal_id ?? null,
-    playback.proposalIds,
-  );
+  const showProposalPanel =
+    state?.run.scenario_id === "scenario-3"
+      ? latestProposal !== null &&
+        nativeHitlReady(
+          visibleEvents.filter((event) => event.payload.status === "WAITING_APPROVAL"),
+          latestProposal.proposal_id,
+        )
+      : shouldRevealProposalPanel(
+          state?.run.scenario_id,
+          latestProposal?.proposal_id ?? null,
+          playback.proposalIds,
+        );
   const latestProposalDisplayStatus = latestProposal?.status ?? null;
   const latestProposalHitlReady =
     latestProposal !== null &&
