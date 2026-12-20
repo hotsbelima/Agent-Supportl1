@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
@@ -422,6 +423,7 @@ export function Scenario2Console({ runId }: { runId: string }) {
           <span className="status-badge" data-tone={connectionTone(connection)}>{connectionLabel(connection)}</span>
           <Link className="secondary-button compact-button" href="/">Новый запуск</Link>
         </div>
+        <ThemeToggle />
       </header>
       {streamError ? (
         <div className="connection-warning" role="status">

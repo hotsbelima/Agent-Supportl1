@@ -1069,3 +1069,16 @@ body:has(.home-shell) .home-hero .theme-toggle { position: static; flex: 0 0 aut
   .investigation-panel.scroll-panel { max-height: min(58vh, 520px); overflow-y: auto; }
   .investigation-panel.scroll-panel > .panel-heading { position: sticky; }
 }
+/* Keep the theme control centered within the actual console header. */
+body:has(.run-footer-bar) > .theme-toggle { display: none; }
+.run-footer-bar { position: relative; }
+.run-footer-bar .theme-toggle { position: absolute; top: 50%; right: 3%; transform: translateY(-50%); }
+@media (max-width: 760px) {
+  .run-footer-bar .theme-toggle { right: 12px; }
+  .incident-panel { order: 1; }
+  .decision-panel { order: 2; }
+  .result-panel { order: 3; }
+  .investigation-panel { order: 4; }
+  .observation-panel { order: 5; }
+  .timeline-panel { order: 6; }
+}
