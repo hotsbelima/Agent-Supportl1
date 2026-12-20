@@ -1082,3 +1082,11 @@ body:has(.run-footer-bar) > .theme-toggle { display: none; }
   .observation-panel { order: 5; }
   .timeline-panel { order: 6; }
 }
+/* Keep both console rows stable as events and observations accumulate. */
+@media (min-width: 1181px) {
+  .console-grid { height: clamp(560px, calc(100dvh - 106px), 900px); min-height: 0; align-items: stretch; }
+  .console-column, .timeline-column, .console-column.proposal-pending {
+    height: 100%; min-height: 0; grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .console-column > .scroll-panel { height: 100%; min-height: 0; max-height: none; overflow-y: auto; }
+}
