@@ -55,7 +55,7 @@ injection is not exposed in public-demo mode.
 ```mermaid
 flowchart TD
     A[Incident suggests provider problem] --> B[Map service dependency]
-    B --> C[Read AcmePay status]
+    B --> C[Read CloudPayments status]
     C --> D[Provider reports HEALTHY]
     D --> E[Disconfirm provider hypothesis]
     E --> F[Switch to local diagnostic domain]
