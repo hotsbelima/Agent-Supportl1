@@ -8,6 +8,8 @@ The agent does not own business truth. It investigates through typed Product
 tools, persists Evidence, proposes an action, waits for a human decision and
 resumes against authoritative Product state.
 
+[Open the live demo](https://agent-support-l1.vercel.app/)
+
 ## What this project demonstrates
 
 - native Google ADK agent/tool execution;
