@@ -146,7 +146,9 @@ describe("Phase 9A final public UI", () => {
   it("reveals Scenario 1 proposal at its creation event and keeps results authoritative", () => {
     expect(standardConsole).toContain("const visibleProposals = state?.proposals ?? [];");
     expect(standardConsole).toContain("shouldRevealProposalPanel(");
-    expect(standardConsole).toContain("showProposalPanel ? (");
+    expect(standardConsole).toContain("showProposalPanel && latestProposal");
+    expect(standardConsole).toContain("proposal-placeholder");
+    expect(cssSource).toContain(".decision-panel.proposal-placeholder { display: none; }");
     expect(scenario2Console).toContain(
       "const visibleProposals = state.major_incident_proposals;",
     );

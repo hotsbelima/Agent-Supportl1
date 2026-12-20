@@ -817,14 +817,13 @@ export function RunConsole({ runId }: { runId: string }) {
             showProposalPanel ? "console-column" : "console-column proposal-pending"
           }
         >
-          {showProposalPanel ? (
-            <article className="panel scroll-panel decision-panel">
+          <article className={`panel scroll-panel decision-panel${showProposalPanel ? "" : " proposal-placeholder"}`}>
             <div className="panel-heading">
               <div>
                 <p className="panel-kicker">Подтверждение действий агента</p>
                 <h2>Предложение и решение</h2>
               </div>
-              {latestProposal ? (
+              {showProposalPanel && latestProposal ? (
                 <StatusBadge
                   value={latestProposalDisplayStatus ?? latestProposal.status}
                   tone={proposalTone(
@@ -834,7 +833,7 @@ export function RunConsole({ runId }: { runId: string }) {
               ) : null}
             </div>
 
-            {latestProposal ? (
+            {showProposalPanel && latestProposal ? (
               <div className="proposal-card">
                 {latestProposal.status === "PENDING_APPROVAL" && latestProposalHitlReady ? (
                   <div className="decision-area">
@@ -919,7 +918,6 @@ export function RunConsole({ runId }: { runId: string }) {
               </EmptyPanel>
             )}
             </article>
-          ) : null}
 
           <article className="panel scroll-panel result-panel">
             <div className="panel-heading">
