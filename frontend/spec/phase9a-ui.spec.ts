@@ -45,7 +45,7 @@ const presentationSource = readFileSync(
 
 describe("Phase 9A final public UI", () => {
   it("keeps the landing page focused on the product rather than implementation trivia", () => {
-    expect(homeSource).toContain("Автономный L1 Support Agent");
+    expect(homeSource).toContain("Автономный агент поддержки L1");
     expect(homeSource).toContain("Расследует инциденты");
     expect(homeSource).not.toContain("Next.js UI");
     expect(homeSource).not.toContain("Сохранённый источник истины");

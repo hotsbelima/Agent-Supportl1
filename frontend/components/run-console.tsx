@@ -494,6 +494,13 @@ export function RunConsole({ runId }: { runId: string }) {
 
   return (
     <main className="console-shell">
+      <header className="run-footer-bar">
+        <div className="console-brand"><strong>Автономный агент поддержки L1</strong><span>{scenarioLabel} · операционная консоль</span></div>
+        <div className="run-footer-actions">
+          <span className="status-badge" data-tone={connectionTone(connection)}>{connectionLabel(connection)}</span>
+          <Link className="secondary-button compact-button" href="/">Новый запуск</Link>
+        </div>
+      </header>
       {streamError ? (
         <div className="connection-warning" role="status">
           Сохранённое состояние остаётся доступным, пока поток событий восстанавливается.{" "}
@@ -979,17 +986,7 @@ export function RunConsole({ runId }: { runId: string }) {
         </section>
       </div>
 
-      <footer className="run-footer-bar">
-        <strong>{scenarioLabel} · операционная консоль</strong>
-        <div className="run-footer-actions">
-          <span className="status-badge" data-tone={connectionTone(connection)}>
-            {connectionLabel(connection)}
-          </span>
-          <Link className="secondary-button compact-button" href="/">
-            Новый запуск
-          </Link>
-        </div>
-      </footer>
+
     </main>
   );
 }

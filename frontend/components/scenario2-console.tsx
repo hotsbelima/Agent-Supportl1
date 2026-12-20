@@ -416,6 +416,13 @@ export function Scenario2Console({ runId }: { runId: string }) {
 
   return (
     <main className="console-shell">
+      <header className="run-footer-bar">
+        <div className="console-brand"><strong>Автономный агент поддержки L1</strong><span>Сценарий 2 · операционная консоль</span></div>
+        <div className="run-footer-actions">
+          <span className="status-badge" data-tone={connectionTone(connection)}>{connectionLabel(connection)}</span>
+          <Link className="secondary-button compact-button" href="/">Новый запуск</Link>
+        </div>
+      </header>
       {streamError ? (
         <div className="connection-warning" role="status">
           Сохранённое состояние остаётся доступным. <span>{streamError}</span>
@@ -859,17 +866,7 @@ export function Scenario2Console({ runId }: { runId: string }) {
         </section>
       </div>
 
-      <footer className="run-footer-bar">
-        <strong>Сценарий 2 · массовый сервисный инцидент</strong>
-        <div className="run-footer-actions">
-          <span className="status-badge" data-tone={connectionTone(connection)}>
-            {connectionLabel(connection)}
-          </span>
-          <Link className="secondary-button compact-button" href="/">
-            Новый запуск
-          </Link>
-        </div>
-      </footer>
+
     </main>
   );
 }

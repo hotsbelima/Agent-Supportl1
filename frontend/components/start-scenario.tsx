@@ -185,7 +185,6 @@ export function StartScenario() {
       </div>
 
       <div className="launch-copy">
-        <p className="eyebrow">{selected.eyebrow}</p>
         <h2 id="scenario-title">{selected.title}</h2>
         <p>{selected.description}</p>
       </div>
@@ -202,7 +201,7 @@ export function StartScenario() {
         onClick={handleStart}
         disabled={starting || !scenarioReady}
       >
-        {starting ? "Запускаем симуляцию…" : "Запустить симуляцию"}
+        <span aria-hidden="true" className="play-icon">▶</span>{starting ? "Запускаем симуляцию…" : "Запустить симуляцию"}
       </button>
     </section>
   );

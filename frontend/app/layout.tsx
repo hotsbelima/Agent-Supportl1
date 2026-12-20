@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Автономный L1-агент по инцидентам",
+  title: "Автономный агент поддержки L1",
   description:
     "Публичное демо расследования инцидентов: три сценария, наблюдения, решение человека и сохранённая хронология.",
 };
