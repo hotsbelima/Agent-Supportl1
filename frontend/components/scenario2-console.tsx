@@ -319,7 +319,7 @@ export function Scenario2Console({ runId }: { runId: string }) {
       setDecisionNotice(
         result.replayed
           ? "Сохранённое решение воспроизведено без повторного выполнения."
-          : "Решение человека сохранено в состоянии продукта.",
+          : "Решение сохранено.",
       );
       await refreshState();
     } catch (error) {
@@ -729,39 +729,6 @@ export function Scenario2Console({ runId }: { runId: string }) {
 
             {latestProposal ? (
               <div className="proposal-card">
-                <dl className="facts-grid">
-                  <div className="wide">
-                    <dt>ID предложения</dt>
-                    <dd><code>{latestProposal.proposal_id}</code></dd>
-                  </div>
-                  <div>
-                    <dt>Зависимость</dt>
-                    <dd>{dependencyNameLabel(latestProposal.dependency_name)}</dd>
-                  </div>
-                  <div>
-                    <dt>Действие</dt>
-                    <dd>{actionTypeLabel(latestProposal.action_type)}</dd>
-                  </div>
-                  <div className="wide">
-                    <dt>Затронутые площадки</dt>
-                    <dd>{latestProposal.affected_site_ids.join(" · ")}</dd>
-                  </div>
-                </dl>
-
-                <div className="proposal-rationale">
-                  <span>Обоснование</span>
-                  <p>{majorIncidentRationale(latestProposal)}</p>
-                </div>
-
-                <div className="proposal-evidence">
-                  <span className="subtle-label">ID наблюдений</span>
-                  <div className="chip-row">
-                    {latestProposal.evidence_ids.map((id) => (
-                      <code key={id}>{id}</code>
-                    ))}
-                  </div>
-                </div>
-
                 {latestProposal.status === "PENDING_APPROVAL" && latestProposalHitlReady ? (
                   <div className="decision-area">
                     <p>
@@ -795,6 +762,38 @@ export function Scenario2Console({ runId }: { runId: string }) {
                     </div>
                   </div>
                 ) : null}
+                <dl className="facts-grid">
+                  <div className="wide">
+                    <dt>ID предложения</dt>
+                    <dd><code>{latestProposal.proposal_id}</code></dd>
+                  </div>
+                  <div>
+                    <dt>Зависимость</dt>
+                    <dd>{dependencyNameLabel(latestProposal.dependency_name)}</dd>
+                  </div>
+                  <div>
+                    <dt>Действие</dt>
+                    <dd>{actionTypeLabel(latestProposal.action_type)}</dd>
+                  </div>
+                  <div className="wide">
+                    <dt>Затронутые площадки</dt>
+                    <dd>{latestProposal.affected_site_ids.join(" · ")}</dd>
+                  </div>
+                </dl>
+
+                <div className="proposal-rationale">
+                  <span>Обоснование</span>
+                  <p>{majorIncidentRationale(latestProposal)}</p>
+                </div>
+
+                <div className="proposal-evidence">
+                  <span className="subtle-label">ID наблюдений</span>
+                  <div className="chip-row">
+                    {latestProposal.evidence_ids.map((id) => (
+                      <code key={id}>{id}</code>
+                    ))}
+                  </div>
+                </div>
 
                 {latestProposal.status === "STALE" ? (
                   <p className="semantic-note stale-note">
