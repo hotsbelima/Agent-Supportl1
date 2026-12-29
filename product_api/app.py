@@ -561,6 +561,59 @@ async def _reserve_public_demo_run_start(request: Request) -> None:
     )
 
 
+async def _start_device_incident_run(
+    request: Request,
+    services: ProductApiContainer,
+    tenant_id: str,
+    fixture: Scenario1FixtureSources,
+    *,
+    scenario_label: str,
+) -> RunStateResponse:
+    await _reserve_public_demo_run_start(request)
+    started = await services.start_service.start(
+        tenant_id=tenant_id,
+        bootstrap=fixture.bootstrap(),
+    )
+    if services.adk_session_service is not None:
+        try:
+            await ensure_run_session(
+                services.adk_session_service,
+                tenant_id=tenant_id,
+                run_id=started.run.run_id,
+            )
+        except Exception:
+            # Product state + external signal + outbox envelope are already
+            # committed atomically. A transient ADK-session provisioning
+            # failure must not turn a successful simulation start into an
+            # ambiguous client error. The durable dispatcher will retry and
+            # invoke_operational_event() ensures the same run session.
+            logger.warning(
+                "ADK session provisioning deferred for %s run=%s",
+                scenario_label,
+                started.run.run_id,
+            )
+
+    snapshot = await services.state_service.get(
+        tenant_id=tenant_id,
+        run_id=started.run.run_id,
+    )
+    if snapshot is None:
+        _raise_api_error(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            code="STATE_PERSISTENCE_FAILED",
+            message=f"{scenario_label} run state is unavailable after start.",
+            retryable=True,
+        )
+
+    # The Product signal/outbox transaction is already committed. Waking the
+    # durable consumer is only a latency optimization; restart/poll recovery
+    # does not depend on this in-process notification.
+    if services.dispatch_worker is not None:
+        services.dispatch_worker.wake()
+
+    return run_state_response(snapshot)
+
+
 def _agent_decision_payload(result: ApprovalProcessed) -> dict[str, Any]:
     """Build the minimal safe Product result returned to the paused ADK call."""
     executed_action = (
@@ -897,48 +950,9 @@ def create_app(
         tenant_id: TenantId,
     ) -> RunStateResponse:
         services = _container(request)
-        await _reserve_public_demo_run_start(request)
-        started = await services.start_service.start(
-            tenant_id=tenant_id,
-            bootstrap=services.fixture.bootstrap(),
+        return await _start_device_incident_run(
+            request, services, tenant_id, services.fixture, scenario_label="Scenario 1"
         )
-        if services.adk_session_service is not None:
-            try:
-                await ensure_run_session(
-                    services.adk_session_service,
-                    tenant_id=tenant_id,
-                    run_id=started.run.run_id,
-                )
-            except Exception:
-                # Product state + external signal + outbox envelope are already
-                # committed atomically. A transient ADK-session provisioning
-                # failure must not turn a successful simulation start into an
-                # ambiguous client error. The durable dispatcher will retry and
-                # invoke_operational_event() ensures the same run session.
-                logger.warning(
-                    "ADK session provisioning deferred for run=%s",
-                    started.run.run_id,
-                )
-
-        snapshot = await services.state_service.get(
-            tenant_id=tenant_id,
-            run_id=started.run.run_id,
-        )
-        if snapshot is None:
-            _raise_api_error(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                code="STATE_PERSISTENCE_FAILED",
-                message="Scenario 1 run state is unavailable after start.",
-                retryable=True,
-            )
-
-        # The Product signal/outbox transaction is already committed. Waking the
-        # durable consumer is only a latency optimization; restart/poll recovery
-        # does not depend on this in-process notification.
-        if services.dispatch_worker is not None:
-            services.dispatch_worker.wake()
-
-        return run_state_response(snapshot)
 
     @app.post(
         "/api/v1/scenario-3/runs",
@@ -951,7 +965,8 @@ def create_app(
         tenant_id: TenantId,
     ) -> RunStateResponse:
         services = _container(request)
-        if services.scenario3_fixture is None:
+        fixture = services.scenario3_fixture
+        if fixture is None:
             _raise_api_error(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 code="SCENARIO3_NOT_CONFIGURED",
@@ -959,40 +974,9 @@ def create_app(
                 retryable=False,
             )
 
-        await _reserve_public_demo_run_start(request)
-        started = await services.start_service.start(
-            tenant_id=tenant_id,
-            bootstrap=services.scenario3_fixture.bootstrap(),
+        return await _start_device_incident_run(
+            request, services, tenant_id, fixture, scenario_label="Scenario 3"
         )
-        if services.adk_session_service is not None:
-            try:
-                await ensure_run_session(
-                    services.adk_session_service,
-                    tenant_id=tenant_id,
-                    run_id=started.run.run_id,
-                )
-            except Exception:
-                logger.warning(
-                    "Scenario 3 ADK session provisioning deferred for run=%s",
-                    started.run.run_id,
-                )
-
-        snapshot = await services.state_service.get(
-            tenant_id=tenant_id,
-            run_id=started.run.run_id,
-        )
-        if snapshot is None:
-            _raise_api_error(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                code="STATE_PERSISTENCE_FAILED",
-                message="Scenario 3 run state is unavailable after start.",
-                retryable=True,
-            )
-
-        if services.dispatch_worker is not None:
-            services.dispatch_worker.wake()
-
-        return run_state_response(snapshot)
 
     @app.post(
         "/api/v1/scenario-2/runs",
